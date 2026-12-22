@@ -73,12 +73,12 @@ with st.sidebar:
         tir_min = st.slider("TIR mínima que exige (%)", 5, 40, 15) / 100
         demora = st.slider("Meses que tardaría en conseguir un contrato solo", 0, 36, 13)
         prob_s = st.slider("Probabilidad de que lo consiga solo (%)", 0, 100, 50) / 100
-    with st.expander("Ustedes"):
-        r_loc = st.slider("Tasa de descuento de ustedes (% anual, USD)", 5, 50, 20) / 100
-        poder = st.slider("Poder de negociación de ustedes (%)", 10, 90, 50) / 100
-        alt = st.slider("Comisión que les pagaría otro inversor (% del canon)", 0, 20, 0,
-                        help="Su alternativa si no cierran con los chilenos. Una oferta real de otro inversor mejora el reparto.") / 100
-        parte = st.slider("Tu parte dentro de lo que reciben vos y tu socio (%)", 0, 100, 50) / 100
+    with st.expander("Nosotros"):
+        r_loc = st.slider("Nuestra tasa de descuento (% anual, USD)", 5, 50, 20) / 100
+        poder = st.slider("Nuestro poder de negociación (%)", 10, 90, 50) / 100
+        alt = st.slider("Comisión que nos pagaría otro inversor (% del canon)", 0, 20, 0,
+                        help="Nuestra alternativa si no cerramos con los chilenos. Una oferta real de otro inversor mejora el reparto.") / 100
+        parte = st.slider("Mi parte dentro de lo que recibimos con mi socio (%)", 0, 100, 50) / 100
 
 st.title("Alquiler de camiones: estrategia y sociedad con el inversor chileno")
 
@@ -151,10 +151,10 @@ p = Params(tc=tc, precio=precio, tolva=tolva, vr_tolva=vr_t, vr_resto=vr_r, vida
 # ---------- trato ----------
 st.subheader("Trato que se evalúa")
 c1, c2, c3, c4 = st.columns(4)
-pn = c1.slider("% de ustedes, contratos propios", 0, 100, 50) / 100
-pc = c2.slider("% de ustedes, contratos de ellos", 0, 100, 20) / 100
-hon = c3.slider("Honorario mensual de ustedes (% del canon)", 0, 20, 5,
-                help="Lo cobran todos los meses, aunque el inversor todavía no haya recuperado el capital.") / 100
+pn = c1.slider("Nuestro %, contratos propios", 0, 100, 50) / 100
+pc = c2.slider("Nuestro %, contratos de ellos", 0, 100, 20) / 100
+hon = c3.slider("Nuestro honorario mensual (% del canon)", 0, 20, 5,
+                help="Lo cobramos todos los meses, aunque el inversor todavía no haya recuperado el capital.") / 100
 tp = c4.slider("Tasa preferente del inversor (% anual)", 0, 25, 10,
                help="Rendimiento que el inversor cobra sobre su capital antes de repartir ganancias.") / 100
 trato = Trato("Capital primero, después reparto", True, tp, hon, pn, pc)
@@ -185,15 +185,15 @@ with t1:
     c.metric("El inversor recupera el capital", mes(k["recupero"]))
     d.metric("Ganancia total del inversor", usd(k["total_inv"]))
     a, b, c, d = st.columns(4)
-    a.metric("Total para ustedes", usd(k["total_loc"]))
-    b.metric("Tu parte", usd(k["total_loc"] * parte))
-    c.metric("Valor actual de tu parte", usd(k["van_loc"] * parte))
-    d.metric("Primer cobro de ustedes", mes(k["primer_cobro"]) if k["primer_cobro"] is not None else "nunca")
-    st.caption(esc(f"Capital en pesos: $ {num(k['exposicion'] * tc / 1e6)} millones. Tu parte en pesos: $ {num(k['total_loc'] * parte * tc / 1e6)} millones, al tipo de cambio cargado."))
+    a.metric("Total para nosotros", usd(k["total_loc"]))
+    b.metric("Mi parte", usd(k["total_loc"] * parte))
+    c.metric("Valor actual de mi parte", usd(k["van_loc"] * parte))
+    d.metric("Nuestro primer cobro", mes(k["primer_cobro"]) if k["primer_cobro"] is not None else "nunca")
+    st.caption(esc(f"Capital en pesos: $ {num(k['exposicion'] * tc / 1e6)} millones. Mi parte en pesos: $ {num(k['total_loc'] * parte * tc / 1e6)} millones, al tipo de cambio cargado."))
 
     x = [f"{2027 + t // 12}-{t % 12 + 1:02d}-01" for t in range(len(rp["L"]))]
     fig = go.Figure()
-    for y, n, col in ((rp["C"], "Inversor", NARANJA), (rp["L"], "Ustedes", AZUL)):
+    for y, n, col in ((rp["C"], "Inversor", NARANJA), (rp["L"], "Nosotros", AZUL)):
         fig.add_scatter(x=x, y=np.cumsum(y), name=n, line=dict(color=col, width=2), hovertemplate="USD %{y:,.0f}")
     fig.add_hline(y=0, line_color=GRIS, line_width=1)
     st.markdown("**Caja acumulada de cada parte**")
@@ -202,7 +202,7 @@ with t1:
 
     st.markdown("**Si después de la petrolera no aparece otro contrato**")
     st.write(esc(f"Se vende la flota en {mes(pet.venta_mes)} y el inversor termina con {usd(k_pet['total_inv'])} "
-             f"(TIR {pct(k_pet['tir_inv'])}). Ustedes cobran {usd(k_pet['total_loc'])}."))
+             f"(TIR {pct(k_pet['tir_inv'])}). Nosotros cobramos {usd(k_pet['total_loc'])}."))
 
 # ---------- 2 ----------
 with t2:
@@ -212,12 +212,12 @@ with t2:
     else:
         V = ng["V"]
         s_obj = ng["objetivo_loc"] / V
-        st.markdown(f"### A ustedes les corresponde cerca del {pct(s_obj, 0)} del valor del negocio")
+        st.markdown(f"### Nos corresponde cerca del {pct(s_obj, 0)} del valor del negocio")
         st.write("Se calcula qué tendría cada parte sin acuerdo y se reparte lo que el acuerdo agrega, según el poder de negociación.")
         a, b, c, d = st.columns(4)
         a.metric("Valor total del negocio", usd(V), help="Valor actual neto a la tasa del inversor, después de devolver el capital.")
         b.metric("El inversor, solo", usd(ng["d_inv"]))
-        c.metric("Ustedes, sin acuerdo", usd(ng["d_loc"]))
+        c.metric("Nosotros, sin acuerdo", usd(ng["d_loc"]))
         d.metric("Lo que agrega el acuerdo", usd(ng["excedente"]))
         st.markdown("**Distintas formas de cobrar ese mismo valor**")
         filas = []
@@ -232,7 +232,7 @@ with t2:
         st.dataframe(pd.DataFrame(filas), hide_index=True, width="stretch")
         st.caption(f"Porcentajes sobre contratos propios, con tasa preferente del {pct(tp, 0)} y después de devolver el capital.")
 
-        st.markdown("**Parte del valor para ustedes, según qué tan fácil le sea al inversor entrar solo**")
+        st.markdown("**Nuestra parte del valor, según qué tan fácil le sea al inversor entrar solo**")
         ds, ps = [6, 9, 12, 15, 18, 24], [0.1, 0.25, 0.5, 0.75, 0.9]
         z = []
         for pb in ps:
@@ -251,7 +251,7 @@ with t2:
                           yaxis_title="Probabilidad de lograrlo")
         fig.update_yaxes(type="category")
         st.plotly_chart(fig, width="stretch")
-        st.caption("Cuanto más tarde y menos seguro sea que consigan un contrato solos, mayor es la parte de ustedes.")
+        st.caption("Cuanto más tarde y menos seguro sea que consigan un contrato solos, mayor es nuestra parte.")
 
 # ---------- 3 ----------
 with t3:
@@ -273,13 +273,13 @@ with t3:
         q0 = m.evaluar(pet, tr, r_loc, r_inv)[2]
         filas.append({"Trato": tr.nombre, "TIR inversor": pct(q["tir_inv"]),
                       "¿El inversor acepta?": "Sí" if m.inversor_acepta(q, ng["d_inv"], tir_min) else "No",
-                      "Total ustedes": usd(q["total_loc"]), "Valor actual ustedes": usd(q["van_loc"]),
+                      "Total nosotros": usd(q["total_loc"]), "Valor actual nosotros": usd(q["van_loc"]),
                       "Primer cobro": mes(q["primer_cobro"]) if q["primer_cobro"] is not None else "nunca",
-                      "Ustedes si no renueva": usd(q0["total_loc"]), "Inversor si no renueva": usd(q0["total_inv"])})
+                      "Nosotros si no renueva": usd(q0["total_loc"]), "Inversor si no renueva": usd(q0["total_inv"])})
     st.dataframe(pd.DataFrame(filas), hide_index=True, width="stretch")
     def describir(tr):
         return (f"honorario del {pct(tr.honorario, 0)} del canon, tasa preferente del {pct(tr.tasa_pref, 0)} para el inversor, "
-                f"y después {pct(tr.pct_nuestro, 0)} de las ganancias para ustedes en contratos propios y {pct(tr.pct_chileno, 0)} en contratos de ellos")
+                f"y después {pct(tr.pct_nuestro, 0)} de las ganancias para nosotros en contratos propios y {pct(tr.pct_chileno, 0)} en contratos de ellos")
     if opt or opt_max:
         if opt_max:
             st.info(f"**Para abrir la negociación (máximo que el inversor aceptaría):** {describir(om)}.")
@@ -334,12 +334,12 @@ with t4:
     anual = pd.DataFrame({
         "Canon facturado": pr["facturado"], "Canon cobrado": pr["cobrado"], "Costos": -pr["opex"], "Compra de camiones": -pr["capex"],
         "IVA (pago y recupero)": pr["iva"], "Ganancias": -pr["impuesto"], "Venta de la flota": pr["venta"],
-        "Flujo del proyecto": pr["flujo"], "Ustedes": rp["L"], "Inversor": rp["C"]}).groupby(ej).sum().T
+        "Flujo del proyecto": pr["flujo"], "Nosotros": rp["L"], "Inversor": rp["C"]}).groupby(ej).sum().T
     anual["Total"] = anual.sum(axis=1)
     anual.columns = [str(c) for c in anual.columns]
     st.markdown("**Flujo por año (USD)**")
     st.dataframe(anual.map(num), width="stretch")
-    st.caption("Ustedes e Inversor ya tienen descontado el 7% sobre dividendos.")
+    st.caption("Nosotros e Inversor ya tienen descontado el 7% sobre dividendos.")
     if pr["iva_perdido"] > 1:
         st.warning(f"Quedan {usd(pr['iva_perdido'])} de crédito de IVA sin recuperar al cierre.")
 
@@ -348,7 +348,7 @@ with t4:
         anual.to_excel(w, sheet_name="Anual")
         pd.DataFrame({"Mes": [mes(t) for t in range(len(pr["flujo"]))],
                       **{q: pr[q] for q in ("flota", "alquilados", "facturado", "cobrado", "opex", "capex", "iva", "impuesto", "venta", "flujo")},
-                      "ustedes": rp["L"], "inversor": rp["C"], "saldo_inversor": rp["saldo"]}).to_excel(w, sheet_name="Mensual", index=False)
+                      "nosotros": rp["L"], "inversor": rp["C"], "saldo_inversor": rp["saldo"]}).to_excel(w, sheet_name="Mensual", index=False)
         pd.DataFrame(filas).to_excel(w, sheet_name="Tratos", index=False)
         pd.DataFrame(contratos).to_excel(w, sheet_name="Contratos", index=False)
         pd.DataFrame([(a_, str(b_)) for a_, b_ in {**p.__dict__, **{f"trato_{x_}": y_ for x_, y_ in trato.__dict__.items()}}.items() if a_ != "contratos"],
@@ -367,9 +367,9 @@ with t5:
     a.metric("Probabilidad de que el inversor pierda plata", pct((sims[:, 4] < 0).mean(), 0))
     a2 = np.where(np.isnan(sims[:, 2]), -1, sims[:, 2])
     b.metric("Probabilidad de que llegue a su TIR mínima", pct((a2 >= tir_min).mean(), 0))
-    c.metric("Ganancia media de ustedes", usd(sims[:, 3].mean()))
+    c.metric("Nuestra ganancia media", usd(sims[:, 3].mean()))
     tb = pd.DataFrame({"Escenario": ["Malo (1 de cada 10)", "Medio", "Bueno (1 de cada 10)"],
-                       "Total ustedes": [usd(v) for v in np.percentile(sims[:, 3], [10, 50, 90])],
+                       "Total nosotros": [usd(v) for v in np.percentile(sims[:, 3], [10, 50, 90])],
                        "Ganancia inversor": [usd(v) for v in np.percentile(sims[:, 4], [10, 50, 90])],
                        "TIR inversor": [pct(v) for v in np.nanpercentile(sims[:, 2], [10, 50, 90])]})
     st.dataframe(tb, hide_index=True, width="stretch")
@@ -393,27 +393,27 @@ with t6:
     k_ref = m.evaluar(p, ref, r_loc, r_inv, pr)[2]
     st.markdown(esc(f"""
 #### Propuesta para llevar a la mesa
-| | Inversor chileno | Ustedes |
+| | Inversor chileno | Nosotros |
 |---|---|---|
 | **Aporta** | Todo el capital ({usd(k_ref['exposicion'])}) | Contrato petrolero, contactos mineros y gestión local |
 | **Cobra primero** | Capital + {pct(ref.tasa_pref, 0)} anual | Honorario del {pct(ref.honorario, 0)} del canon, todos los meses |
-| **Después, contratos de ustedes** | {pct(1 - ref.pct_nuestro, 0)} | {pct(ref.pct_nuestro, 0)} |
+| **Después, contratos nuestros** | {pct(1 - ref.pct_nuestro, 0)} | {pct(ref.pct_nuestro, 0)} |
 | **Después, contratos de ellos** | {pct(1 - ref.pct_chileno, 0)} | {pct(ref.pct_chileno, 0)} |
-| **Garantía** | Prenda sobre los camiones hasta recuperar el capital | No ponen garantías personales |
+| **Garantía** | Prenda sobre los camiones hasta recuperar el capital | No ponemos garantías personales |
 
 El porcentaje de **ganancias** y el de **votos** pueden ser distintos. Se puede pactar 50/50 en las decisiones clave aunque el reparto económico sea otro.
 
 #### Los contratos que vengan después
 1. Una sociedad única, con cada contrato llevado como una cuenta separada: su capital, su recupero y su reparto.
 2. El porcentaje depende de **quién trae el contrato**. Queda registrado por escrito antes de presentar cada oferta.
-3. Una renovación o un contrato nuevo con un cliente que trajeron ustedes sigue siendo de ustedes.
-4. Si el inversor no quiere financiar un contrato en 15 días, ustedes pueden hacerlo con otro.
+3. Una renovación o un contrato nuevo con un cliente que trajimos nosotros sigue siendo nuestro.
+4. Si el inversor no quiere financiar un contrato en 15 días, podemos hacerlo con otro.
 
 #### Cláusulas para no quedar afuera
 - **Confidencialidad y no elusión**, firmada antes de dar el nombre de la petrolera, de la mina o de los contactos.
 - **Exclusividad recíproca** en Cuyo y para los clientes presentados, con plazo y penalidad.
 - **Unanimidad** para vender camiones, tomar deuda, sumar socios, contratar con empresas vinculadas y cambiar honorarios.
-- **Antidilución:** nuevos aportes de capital no reducen la parte de ustedes en contratos ya firmados.
+- **Antidilución:** nuevos aportes de capital no reducen nuestra parte en contratos ya firmados.
 - **Salida:** derecho de preferencia, venta conjunta y fórmula de valuación.
 - **Acceso** mensual a cuentas bancarias y facturación.
 
